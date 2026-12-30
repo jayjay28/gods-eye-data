@@ -1,0 +1,30 @@
+name: Daily GPS overlay
+on:
+  schedule:
+    # The archive of a day comes out at about 03:30 UTC. The later runs do nothing when the first one worked.
+    - cron: '17 4 * * *'
+    - cron: '17 7 * * *'
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily
+jobs:
+  overlay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install h3==4.5.1
+      - run: python overlay.py v2/overlay.json
+      - name: Save the new file
+        run: |
+          git add v2/overlay.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'New GPS overlay'
+          git push
