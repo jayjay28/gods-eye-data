@@ -7,3 +7,7 @@ Data: [adsb.lol](https://www.adsb.lol) daily archive, Open Database License (ODb
 ## Replay
 
 The same daily job keeps the last 7 days of plane movement in the release `replay`: `YYYY-MM-DD.bin.gz` for each day, and `days.json` with the list of days. `replay.py` makes one day, `publish.py` keeps the release up to date, and `FORMAT.md` says how to read a file. These files are derived databases under ODbL 1.0 too.
+
+## Planes over the Atlantic
+
+No receiver hears the planes in the middle of the Atlantic. Every 30 minutes `ocean.py` looks at 8 coast points and writes `ocean.json` in the release `ocean`: the planes that fly out over the sea, with a course and a speed taken from similar crossings of the day before. The app uses them to draw an **estimated** position, not a real one. In a test on 28 and 29 December 2026, 95% of the planes shown were really over the sea, the usual error was about 155 km, 1 in 10 was more than 515 km off, and about half of all crossings were shown. The files are derived databases under ODbL 1.0.

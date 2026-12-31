@@ -1,0 +1,30 @@
+name: Planes over the Atlantic
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ocean
+jobs:
+  ocean:
+    # A private repository has only about 2,000 free minutes a month, and the app cannot read its files.
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ADSB_LOL_KEY: ${{ secrets.ADSB_LOL_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.3.5
+      - name: Get the files of the last run
+        run: |
+          mkdir out
+          gh release view ocean > /dev/null 2>&1 || gh release create ocean --title 'Planes over the Atlantic' --notes 'Estimated positions, made from adsb.lol data, ODbL 1.0. See FORMAT.md.'
+          gh release download ocean -D out || echo 'No files yet'
+      - run: python ocean.py out
+      - run: gh release upload ocean out/ocean.json out/guides.json --clobber

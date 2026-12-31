@@ -25,3 +25,11 @@ A **run** is one plane without a hole in its signals. Its places are `step` seco
 `runs` and `points` in the head say how many runs and places a block has. `military.planes` has `[address, registration, type, callsign]`. Military means the address block of the US military. `civil` has all other planes, so it also has the military planes of other countries, and it has no names or addresses.
 
 A plane is in a run only when its signals are not more than 7 minutes apart. Position errors that need more than 1,400 miles an hour are left out.
+
+# ocean.json, version 1
+
+`made` is the time of the file and all times are Unix seconds. Each row of `planes` is:
+
+`[address, callsign, type, latitude, longitude, height in feet, course, speed in knots, time of the last signal, time to stop showing it]`
+
+Estimated position at time `t`: start at the latitude and longitude, and follow a great circle that starts in the direction `course` for `speed * (t - time of the last signal) / 3600` nautical miles. Do not show the plane when it has a real signal, or after the last time in the row. US military planes and planes marked military are not in the file.
