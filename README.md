@@ -6,7 +6,7 @@ Data: [adsb.lol](https://www.adsb.lol) daily archive, Open Database License (ODb
 
 ## Replay
 
-The same daily job keeps the last 7 days of plane movement in the release `replay`: `YYYY-MM-DD.bin.gz` for each day, and `days.json` with the list of days. `replay.py` makes one day, `publish.py` keeps the release up to date, and `FORMAT.md` says how to read a file. These files are derived databases under ODbL 1.0 too.
+The same daily job keeps the last 7 days of plane movement in the release `replay`: `YYYY-MM-DD.bin.gz` for the places of each day, `.flights.gz` for its flights with their airports, `.night.gz` for the flights that crossed the midnight before it, and `days.json` with the list of days. `replay.py` makes one day, `publish.py` keeps the release up to date, and `FORMAT.md` says how to read a file. These files are derived databases under ODbL 1.0 too.
 
 ## Planes over the Atlantic
 

@@ -4,6 +4,8 @@ import csv, gzip, io, json, os, sys, tarfile, time, urllib.error, urllib.request
 
 import numpy as np
 
+import flights
+
 ARCHIVE = 'https://github.com/adsblol/globe_history_{y}/releases/download/v{d}-planes-readsb-{kind}-0/v{d}-planes-readsb-{kind}-0.tar.'
 TYPES = 'https://raw.githubusercontent.com/wiedehopf/tar1090-db/csv/aircraft.csv.gz'
 MAGIC, INFO = 0xe7f7c9d, 1 << 30
@@ -35,8 +37,8 @@ class Joined(io.RawIOBase):
         return n
 
 
-def read(raw):
-    """One half-hour file as columns: address, time, latitude, longitude, height in feet. Also the callsigns {address: name}."""
+def signals(raw):
+    """One half-hour file as columns: address, time, latitude, longitude, height in feet, 1 on the ground. Also the callsigns [address, time, name]."""
     b = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
     a = np.frombuffer(b[:len(b) // 16 * 16], '<i4').reshape(-1, 4)
     head = np.flatnonzero(a[:, 0] == MAGIC)
@@ -46,16 +48,21 @@ def read(raw):
     a = a[head[0]:]
     ok = (a[:, 0] != MAGIC) & (a[:, 0] & 0x1000000 == 0)
     info = ok & (a[:, 1] >= INFO)
-    names = {}
-    for h, s in zip((a[info, 0] & 0xffffff).tolist(), [x.tobytes() for x in a[info, 2:]]):
+    names = []
+    for h, t, s in zip((a[info, 0] & 0xffffff).tolist(), at[info].tolist(), [x.tobytes() for x in a[info, 2:]]):
         s = s.split(b'\0')[0].decode('ascii', 'replace').strip()
         if s and s.replace('-', '').isalnum():
-            names[h] = s
+            names.append((h, t, s))
     ok &= a[:, 1] < INFO
-    alt = a[ok, 3].astype('<i4').view('<i2').reshape(-1, 2)[:, 0].astype(np.int32)
-    air = alt != -123                 # -123 is the ground
-    a, at = a[ok][air], at[ok][air]
-    return np.c_[(a[:, 0] & 0xffffff).astype(float), at, a[:, 1] / 1e6, a[:, 2] / 1e6, np.maximum(alt[air], 0) * 25.], names
+    a, at = a[ok], at[ok]
+    alt = a[:, 3].astype('<i4').view('<i2').reshape(-1, 2)[:, 0].astype(np.int32)      # -123 is the ground
+    return np.c_[(a[:, 0] & 0xffffff).astype(float), at, a[:, 1] / 1e6, a[:, 2] / 1e6, np.maximum(alt, 0) * 25., alt == -123], names
+
+
+def read(raw):
+    """The signals in the air only, in 5 columns, and the last callsign of each address."""
+    x, names = signals(raw)
+    return x[x[:, 5] == 0, :5], {h: s for h, t, s in names}
 
 
 def grid(x, start, step, gap):
@@ -100,17 +107,15 @@ def runs(p, slots, step, unit, high):
 
 
 def aircraft():
-    b = urllib.request.urlopen(urllib.request.Request(TYPES, headers={'User-Agent': 'GodsEye/1.0'}), timeout=60).read()
-    out = {}
-    for r in csv.reader(gzip.decompress(b).decode('utf-8', 'replace').splitlines(), delimiter=';', quoting=csv.QUOTE_NONE):
-        if len(r) > 2 and len(r[0]) == 6 and r[0][:2].upper() in ('AD', 'AE', 'AF'):
-            out[int(r[0], 16)] = (r[1], r[2])
-    return out
+    b = gzip.decompress(flights.get(TYPES)).decode('utf-8', 'replace')
+    return flights.types(csv.reader(b.splitlines(), delimiter=';', quoting=csv.QUOTE_NONE))
 
 
-def make(stream, day, known):
+def make(stream, day, planes, airports):
+    """The two files of the day: the places of all planes, and their flights."""
+    known = {h: p for h, p in planes.items() if h >> 16 in (0xad, 0xae, 0xaf)}
     start = int(np.datetime64(day.replace('.', '-'), 's').astype(int))
-    files, civil, mil, names = {}, [], [], {}
+    files, civil, mil, names, ends, said = {}, [], [], {}, [], {}
     with tarfile.open(fileobj=io.BufferedReader(stream, 1 << 20), mode='r|', bufsize=1 << 20) as tar:
         for m in tar:
             if '/heatmap/' in m.name and m.isfile():
@@ -121,8 +126,19 @@ def make(stream, day, known):
         return print(f'{day}: only {len(files)} of 48 files')
     last = np.empty((0, 5))
     for f in sorted(files):
-        x, s = read(files.pop(f))
-        names.update({h: n for h, n in s.items() if US[0] <= h <= US[1]})
+        x, s = signals(files.pop(f))
+        for h, t, n in s:
+            if US[0] <= h <= US[1]:
+                names[h] = n
+            l = said.setdefault(h, [])
+            if l and l[-1][2] == n:
+                l[-1][1] = t - start
+            else:
+                l.append([t - start, t - start, n])
+        e = flights.edges(x)
+        e[:, 1] -= start
+        ends.append(e)
+        x = x[x[:, 5] == 0, :5]
         both = np.r_[last, x]
         us = (both[:, 0] >= US[0]) & (both[:, 0] <= US[1])
         civil.append(grid(both[~us], start, 300, 420))
@@ -155,28 +171,36 @@ def make(stream, day, known):
         out.append(part + b'\0' * (-len(part) % 4))
     out.append(cover.tobytes())
     print(f'{day}: {head["civil"]["planes"]} civil planes, {len(ids)} US military, {n} and {nm} places')
-    return b''.join(out)
+    trips = flights.find(np.concatenate(ends), said, airports)
+    fc, fm = flights.match(trips, h, c[0] * 300.), flights.match(trips, hm, m[0] * 60.)
+    print(f'{day}: {len(trips)} flights, {np.mean([f[3] >= 0 and f[4] >= 0 for f in trips]):.0%} with both airports')
+    points = {'civil': {'runs': len(h), 'points': n}, 'military': {'runs': len(hm), 'points': nm}}
+    return b''.join(out), flights.pack(day, trips, fc, fm, planes, airports, points)
 
 
 def main(folder, day=None):
     day = day or time.strftime('%Y.%m.%d', time.gmtime(time.time() - 86400))
-    path = os.path.join(folder, day.replace('.', '-') + '.bin.gz')
-    if os.path.exists(path):
+    path = os.path.join(folder, day.replace('.', '-'))
+    paths = [path + '.bin.gz', path + '.flights.gz']
+    if all(map(os.path.exists, paths)):
         return print(f'{day}: already done')
     for kind in ('prod', 'staging'):
         base = os.environ.get('LOCAL') or ARCHIVE.format(y=day[:4], d=day, kind=kind)
         try:
-            data = make(Joined(base), day, aircraft())
+            stream = Joined(base)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 continue
             raise
+        data = make(stream, day, aircraft(), flights.Airports(flights.get(flights.AIRPORTS).decode()))
         if data:
             os.makedirs(folder, exist_ok=True)
-            with open(path + '.new', 'wb') as f:
-                f.write(gzip.compress(data, 9, mtime=0))
-            os.replace(path + '.new', path)
-            return print(f'{path}: {os.path.getsize(path) / 1e6:.2f} MB')
+            for p, d in zip(paths, data):
+                with open(p + '.new', 'wb') as f:
+                    f.write(gzip.compress(d, 9, mtime=0))
+                os.replace(p + '.new', p)
+                print(f'{p}: {os.path.getsize(p) / 1e6:.2f} MB')
+            return
     print(f'{day}: the archive is not there yet')
 
 
