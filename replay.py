@@ -89,10 +89,10 @@ def runs(p, slots, step, unit, high):
     """Joins the places of one plane to runs without a hole. Returns the columns for the file, and the address of each run."""
     p = p[(p[:, 1] >= 0) & (p[:, 1] < slots)]
     p = p[np.lexsort((p[:, 1], p[:, 0]))]
-    p = p[np.r_[True, (np.diff(p[:, 0]) != 0) | (np.diff(p[:, 1]) != 0)]]
+    p = p[np.r_[True, (np.diff(p[:, 0]) != 0) | (np.diff(p[:, 1]) != 0)][:len(p)]]
     dlo = (np.diff(p[:, 3]) + 540) % 360 - 180
     km = 111.2 * np.hypot(np.diff(p[:, 2]), dlo * np.cos(np.radians(p[:-1, 2])))
-    first = np.r_[True, (np.diff(p[:, 0]) != 0) | (np.diff(p[:, 1]) != 1) | (km > FAST * step)]
+    first = np.r_[True, (np.diff(p[:, 0]) != 0) | (np.diff(p[:, 1]) != 1) | (km > FAST * step)][:len(p)]
     n = np.diff(np.r_[np.flatnonzero(first), len(p)])
     keep = np.repeat(n > 1, n)        # one place alone is no movement
     p, first, n = p[keep], first[keep], n[n > 1]
