@@ -53,9 +53,10 @@ class Airports:
         return best
 
 
-def find(rows, names, airports):
+def find(rows, names, airports, first=0, end=DAY):
     """All flights as [address, first time, last time, airport of take-off, airport of landing, flags, first place, last place, callsign].
-    Flags: 1 took off here for sure, 2 landed here for sure, 4 was in the air before this day, 8 was still in the air after it."""
+    Flags: 1 took off here for sure, 2 landed here for sure, 4 was in the air before this day, 8 was still in the air after it.
+    first and end: the times between which the signals were recorded."""
     rows = rows[np.lexsort((rows[:, 1], rows[:, 0]))]        # names: address -> [first time, last time, callsign]
     cut = np.flatnonzero(np.diff(rows[:, 0])) + 1
     out = []
@@ -104,9 +105,9 @@ def find(rows, names, airports):
                 j = airports.near(b[1], b[2], b[3], line)
             if b[0] - a[0] < 120:
                 continue
-            if not flags & 1 and a[0] < SHORT:
+            if not flags & 1 and a[0] < first + SHORT:
                 flags |= 4; i = -1 if a[3] > 3000 else i
-            if not flags & 2 and b[0] > DAY - SHORT:
+            if not flags & 2 and b[0] > end - SHORT:
                 flags |= 8; j = -1 if b[3] > 3000 else j
             out.append([h, a[0], b[0], i, j, flags, a[1:3], b[1:3], sign])
     return out
@@ -127,7 +128,7 @@ def types(rows):
     return {int(r[0], 16): (r[1], r[2]) for r in rows if len(r) > 2 and len(r[0]) == 6}
 
 
-def pack(day, flights, civil, mil, planes, airports, points):
+def pack(day, flights, civil, mil, planes, airports, points, license='Made from adsb.lol data, ODbL 1.0'):
     """The file. civil and mil: the flight of each run. points: how many runs and places the other file has."""
     used = sorted({i for f in flights for i in f[3:5] if i >= 0})
     at = {a: n for n, a in enumerate(used)}
@@ -141,7 +142,7 @@ def pack(day, flights, civil, mil, planes, airports, points):
     parts += [col('<u2', [at.get(f[k], NONE) for f in flights]) for k in (3, 4)]
     parts += [col('<u2', [kinds.setdefault(planes.get(f[0], ('', ''))[1], len(kinds)) for f in flights]), col('u1', [f[5] for f in flights])]
     parts += [text([f[8] for f in flights], 8), text([planes.get(f[0], ('', ''))[0] for f in flights], 8)]
-    head = {'version': 1, 'day': day.replace('.', '-'), 'license': 'Made from adsb.lol data, ODbL 1.0. Airports: OurAirports, public domain',
+    head = {'version': 1, 'day': day.replace('.', '-'), 'license': license + '. Airports: OurAirports, public domain',
             'flights': n, **points, 'types': list(kinds),
             'airports': [[round(r[0], 4), round(r[1], 4), r[4], r[5], r[6], r[7]] for r in (airports.rows[i] for i in used)]}
     j = json.dumps(head, separators=(',', ':'), ensure_ascii=False).encode()

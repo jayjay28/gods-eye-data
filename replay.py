@@ -113,7 +113,6 @@ def aircraft():
 
 def make(stream, day, planes, airports):
     """The two files of the day: the places of all planes, and their flights."""
-    known = {h: p for h, p in planes.items() if h >> 16 in (0xad, 0xae, 0xaf)}
     start = int(np.datetime64(day.replace('.', '-'), 's').astype(int))
     files, civil, mil, names, ends, said = {}, [], [], {}, [], {}
     with tarfile.open(fileobj=io.BufferedReader(stream, 1 << 20), mode='r|', bufsize=1 << 20) as tar:
@@ -147,7 +146,13 @@ def make(stream, day, planes, airports):
         e = both[np.lexsort((both[:, 1], both[:, 0]))]
         last = e[np.r_[np.diff(e[:, 0]) != 0, True]]
         last = last[last[:, 1] > x[:, 1].max() - 420]
-    civil, mil = np.concatenate(civil), np.concatenate(mil)
+    trips = flights.find(np.concatenate(ends), said, airports)
+    return pack(day, start, np.concatenate(civil), np.concatenate(mil), names, trips, planes, airports)
+
+
+def pack(day, start, civil, mil, names, trips, planes, airports, license='Made from adsb.lol data, ODbL 1.0'):
+    """The two files from the places on the grid and the flights."""
+    known = {h: p for h, p in planes.items() if h >> 16 in (0xad, 0xae, 0xaf)}
     c, h, n = runs(civil, 288, 300, .01, 500)
     towers = [k for k, v in known.items() if v[1] == 'TWR']
     m, hm, nm = runs(mil[~np.isin(mil[:, 0], towers)], 1440, 60, .001, 250)
@@ -157,7 +162,7 @@ def make(stream, day, planes, airports):
     cell = np.clip((90 - q[:, 2]) // 2, 0, 89).astype(int) * 180 + ((q[:, 3] + 180) % 360 // 2).astype(int) % 180
     k = np.unique(q[:, 0].astype(np.int64) * 16200 + cell) % 16200
     cover = np.minimum(np.bincount(k, minlength=16200), 255).astype('u1')
-    head = {'version': 1, 'day': day.replace('.', '-'), 'start': start, 'license': 'Made from adsb.lol data, ODbL 1.0',
+    head = {'version': 1, 'day': day.replace('.', '-'), 'start': start, 'license': license,
             'civil': {'step': 300, 'unit': .01, 'high': 500, 'runs': len(h), 'points': n, 'planes': len(np.unique(h))},
             'military': {'step': 60, 'unit': .001, 'high': 250, 'runs': len(hm), 'points': nm,
                          'planes': [['%06x' % i, *known.get(i, ('', '')), names.get(i, '')] for i in ids.tolist()]}}
@@ -171,11 +176,10 @@ def make(stream, day, planes, airports):
         out.append(part + b'\0' * (-len(part) % 4))
     out.append(cover.tobytes())
     print(f'{day}: {head["civil"]["planes"]} civil planes, {len(ids)} US military, {n} and {nm} places')
-    trips = flights.find(np.concatenate(ends), said, airports)
     fc, fm = flights.match(trips, h, c[0] * 300.), flights.match(trips, hm, m[0] * 60.)
     print(f'{day}: {len(trips)} flights, {np.mean([f[3] >= 0 and f[4] >= 0 for f in trips]):.0%} with both airports')
     points = {'civil': {'runs': len(h), 'points': n}, 'military': {'runs': len(hm), 'points': nm}}
-    return b''.join(out), flights.pack(day, trips, fc, fm, planes, airports, points)
+    return b''.join(out), flights.pack(day, trips, fc, fm, planes, airports, points, license)
 
 
 def main(folder, day=None):
