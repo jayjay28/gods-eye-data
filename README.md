@@ -2,7 +2,7 @@
 
 Once a day this job makes `v2/overlay.json`: the areas where 10% or more of the planes reported poor GPS on the last complete UTC day. Poor GPS is a sign of jamming, not proof. Not for navigation.
 
-Data: [adsb.lol](https://www.adsb.lol) daily archive, Open Database License (ODbL) 1.0. `overlay.json` is a derived database under the same license. Airport names: OurAirports, public domain.
+Data: [adsb.lol](https://www.adsb.lol) daily archive, Open Database License (ODbL) 1.0. `overlay.json` is a derived database under the same license. Airport names: OurAirports, public domain. Plane registrations and types: [Mictronics aircraft database](https://github.com/Mictronics/aircraft-database), Open Data Commons Attribution License (ODC-By), through [tar1090-db](https://github.com/wiedehopf/tar1090-db).
 
 ## Replay
 
