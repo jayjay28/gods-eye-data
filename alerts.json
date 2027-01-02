@@ -1,18 +1,19 @@
 {
- "run": "2027-01-02T16:37:20",
- "at": 1798907841,
- "read": 1798907812,
+ "run": "2027-01-02T17:59:57",
+ "at": 1798912798,
+ "read": 1798912478,
  "alerts": [
   {
-   "title": "France sends a warship to Cyprus after missiles near a UK base",
-   "place": "Akrotiri, Cyprus",
-   "land": "Cyprus",
-   "group": "warning",
-   "lat": 34.58,
-   "lon": 32.98,
-   "line": "Reuters reports the order. Cyprus says two threats were intercepted. A hit is not confirmed.",
+   "title": "Trump says Iran's supreme leader was killed. Iran denies it",
+   "place": "Tehran, Iran",
+   "land": "Iran",
+   "group": "war",
+   "lat": 35.69,
+   "lon": 51.39,
+   "line": "Reuters and AP report Trump's announcement about Mojtaba Khamenei. Tehran says that he is alive. There is no independent proof yet.",
    "url": "",
    "color": "red"
   }
- ]
+ ],
+ "replays": []
 }
