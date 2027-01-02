@@ -1,17 +1,17 @@
 {
- "run": "2027-01-02T17:59:57",
- "at": 1798912798,
- "read": 1798912478,
+ "run": "2027-01-02T18:56:18",
+ "at": 1798916179,
+ "read": 1798916086,
  "alerts": [
   {
-   "title": "Trump says Iran's supreme leader was killed. Iran denies it",
-   "place": "Tehran, Iran",
-   "land": "Iran",
-   "group": "war",
-   "lat": 35.69,
-   "lon": 51.39,
-   "line": "Reuters and AP report Trump's announcement about Mojtaba Khamenei. Tehran says that he is alive. There is no independent proof yet.",
-   "url": "",
+   "title": "Saudi Arabia says Iran attacked its biggest oil refinery",
+   "place": "Ras Tanura",
+   "land": "Saudi Arabia",
+   "group": "strike",
+   "lat": 26.7,
+   "lon": 50.1,
+   "line": "The Saudi defense ministry also names the Tanajib gas plant. The amount of damage is not clear yet.",
+   "url": "https://english.alarabiya.net/News/saudi-arabia/2027/01/02/saudi-defense-ministry-says-ras-tanura-refinery-targeted-by-iranian-attack",
    "color": "red"
   }
  ],
