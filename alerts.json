@@ -1,18 +1,19 @@
 {
- "run": "2027-01-02T18:56:18",
- "at": 1798916179,
- "read": 1798916086,
+ "run": "2027-01-02T19:37:41",
+ "at": 1798918662,
+ "read": 1798918651,
  "alerts": [
   {
-   "title": "Saudi Arabia says Iran attacked its biggest oil refinery",
-   "place": "Ras Tanura",
-   "land": "Saudi Arabia",
-   "group": "strike",
-   "lat": 26.7,
-   "lon": 50.1,
-   "line": "The Saudi defense ministry also names the Tanajib gas plant. The amount of damage is not clear yet.",
-   "url": "https://english.alarabiya.net/News/saudi-arabia/2027/01/02/saudi-defense-ministry-says-ras-tanura-refinery-targeted-by-iranian-attack",
-   "color": "red"
+   "title": "Azerbaijan says it stopped five drones that came from Iran",
+   "place": "Azerbaijan",
+   "land": "Azerbaijan",
+   "group": "attack",
+   "lat": 40.4,
+   "lon": 47.21,
+   "line": "Reuters reports the statement. A source told local agency Trend that Azerbaijan will respond if it happens again.",
+   "url": "",
+   "color": "red",
+   "case": "c1"
   }
  ],
  "replays": []
