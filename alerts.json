@@ -1,1 +1,18 @@
-{"run":"none","at":0,"read":0,"alerts":[]}
+{
+ "run": "2027-01-02T16:37:20",
+ "at": 1798907841,
+ "read": 1798907812,
+ "alerts": [
+  {
+   "title": "France sends a warship to Cyprus after missiles near a UK base",
+   "place": "Akrotiri, Cyprus",
+   "land": "Cyprus",
+   "group": "warning",
+   "lat": 34.58,
+   "lon": 32.98,
+   "line": "Reuters reports the order. Cyprus says two threats were intercepted. A hit is not confirmed.",
+   "url": "",
+   "color": "red"
+  }
+ ]
+}
