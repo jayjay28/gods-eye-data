@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "seq": 1,
+ "at": 1798918589,
+ "done": "s1798918510",
+ "full": 1798918588,
+ "beat_min": 60,
+ "mute": [],
+ "alarms": [
+  {
+   "id": "a4",
+   "case": "c1",
+   "type": "words",
+   "pri": 1,
+   "until": 1799085600,
+   "rings": 1,
+   "rest_min": 60,
+   "all": [
+    "azerbaijan"
+   ],
+   "any": [
+    "retaliat*",
+    "killed",
+    "injured",
+    "closes",
+    "strikes",
+    "explosion*"
+   ],
+   "not": [
+    "denies",
+    "denied"
+   ],
+   "from": [
+    "index",
+    "wire",
+    "x"
+   ],
+   "sources": 1
+  },
+  {
+   "id": "a5",
+   "case": "c2",
+   "type": "words",
+   "pri": 2,
+   "until": 1798999200,
+   "rings": 1,
+   "rest_min": 60,
+   "all": [
+    "yerevan"
+   ],
+   "any": [
+    "iranian",
+    "iran"
+   ],
+   "not": [],
+   "from": [
+    "index",
+    "wire",
+    "x"
+   ],
+   "sources": 1
+  },
+  {
+   "id": "a6",
+   "case": "c3",
+   "type": "words",
+   "pri": 2,
+   "until": 1799042400,
+   "rings": 1,
+   "rest_min": 60,
+   "all": [
+    "israel",
+    "airspace"
+   ],
+   "any": [
+    "reopens",
+    "reopened",
+    "resume",
+    "resumes",
+    "extends",
+    "extended"
+   ],
+   "not": [],
+   "from": [
+    "index",
+    "wire",
+    "x"
+   ],
+   "sources": 2
+  }
+ ]
+}
