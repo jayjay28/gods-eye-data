@@ -1,8 +1,8 @@
 {
  "v": 1,
- "seq": 2,
- "at": 1798918662,
- "done": "s1798918510",
+ "seq": 3,
+ "at": 1798921382,
+ "done": "s1798921323",
  "full": 1798918588,
  "beat_min": 60,
  "mute": [],
@@ -38,29 +38,6 @@
    "sources": 1
   },
   {
-   "id": "a5",
-   "case": "c2",
-   "type": "words",
-   "pri": 2,
-   "until": 1798999200,
-   "rings": 1,
-   "rest_min": 60,
-   "all": [
-    "yerevan"
-   ],
-   "any": [
-    "iranian",
-    "iran"
-   ],
-   "not": [],
-   "from": [
-    "index",
-    "wire",
-    "x"
-   ],
-   "sources": 1
-  },
-  {
    "id": "a6",
    "case": "c3",
    "type": "words",
@@ -87,6 +64,35 @@
     "x"
    ],
    "sources": 2
+  },
+  {
+   "id": "a7",
+   "case": "c2",
+   "type": "words",
+   "pri": 2,
+   "until": 1799064000,
+   "rings": 1,
+   "rest_min": 60,
+   "all": [
+    "pezeshkian"
+   ],
+   "any": [
+    "armenia",
+    "yerevan",
+    "fled",
+    "flees",
+    "abroad",
+    "exile"
+   ],
+   "not": [
+    "jet"
+   ],
+   "from": [
+    "index",
+    "wire",
+    "x"
+   ],
+   "sources": 1
   }
  ]
 }

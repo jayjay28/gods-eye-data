@@ -1,19 +1,19 @@
 {
- "run": "2027-01-02T19:37:41",
- "at": 1798918662,
- "read": 1798918651,
+ "run": "2027-01-02T20:23:02",
+ "at": 1798921383,
+ "read": 1798921340,
  "alerts": [
   {
-   "title": "Azerbaijan says it stopped five drones that came from Iran",
-   "place": "Azerbaijan",
-   "land": "Azerbaijan",
-   "group": "attack",
-   "lat": 40.4,
-   "lon": 47.21,
-   "line": "Reuters reports the statement. A source told local agency Trend that Azerbaijan will respond if it happens again.",
-   "url": "",
-   "color": "red",
-   "case": "c1"
+   "title": "Three planes from Iran, one used by its president, land in Armenia",
+   "place": "Yerevan",
+   "land": "Armenia",
+   "group": "plane",
+   "lat": 40.147,
+   "lon": 44.396,
+   "line": "Armenia says they were low on fuel and had no passengers. Middle East Eye reports that one is the president's jet.",
+   "url": "https://armenpress.am/en/article/1269707",
+   "color": "amber",
+   "case": "c2"
   }
  ],
  "replays": []
